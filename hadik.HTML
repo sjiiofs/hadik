@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hadík</title>
+
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #222;
+        margin: 0;
+        font-family: Arial, sans-serif;
+        color: white;
+        flex-direction: column;
+    }
+
+    canvas {
+        background-color: black;
+        border: 3px solid lime;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin-top: 10px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Hra Hadík</h1>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<p>Ovládanie: šípky ↑ ↓ ← →</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const box = 20;
+const canvasSize = 400;
+
+let snake = [
+    { x: 200, y: 200 }
+];
+
+let direction = "RIGHT";
+
+let food = {
+    x: Math.floor(Math.random() * 20) * box,
+    y: Math.floor(Math.random() * 20) * box
+};
+
+let score = 0;
+
+document.addEventListener("keydown", changeDirection);
+
+function changeDirection(event) {
+    if (event.key === "ArrowLeft" && direction !== "RIGHT") {
+        direction = "LEFT";
+    }
+    else if (event.key === "ArrowUp" && direction !== "DOWN") {
+        direction = "UP";
+    }
+    else if (event.key === "ArrowRight" && direction !== "LEFT") {
+        direction = "RIGHT";
+    }
+    else if (event.key === "ArrowDown" && direction !== "UP") {
+        direction = "DOWN";
+    }
+}
+
+function draw() {
+
+    // pozadie
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+    // had
+    for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = (i === 0) ? "lime" : "green";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+    }
+
+    // jedlo
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x, food.y, box, box);
+
+    // pohyb hlavy
+    let snakeX = snake[0].x;
+    let snakeY = snake[0].y;
+
+    if (direction === "LEFT") snakeX -= box;
+    if (direction === "UP") snakeY -= box;
+    if (direction === "RIGHT") snakeX += box;
+    if (direction === "DOWN") snakeY += box;
+
+    // zjedol jedlo
+    if (snakeX === food.x && snakeY === food.y) {
+        score++;
+
+        food = {
+            x: Math.floor(Math.random() * 20) * box,
+            y: Math.floor(Math.random() * 20) * box
+        };
+    } else {
+        snake.pop();
+    }
+
+    const newHead = {
+        x: snakeX,
+        y: snakeY
+    };
+
+    // kolízia so stenou
+    if (
+        snakeX < 0 ||
+        snakeY < 0 ||
+        snakeX >= canvasSize ||
+        snakeY >= canvasSize ||
+        collision(newHead, snake)
+    ) {
+        clearInterval(game);
+        alert("Koniec hry! Skóre: " + score);
+    }
+
+    snake.unshift(newHead);
+
+    // skóre
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Skóre: " + score, 10, 25);
+}
+
+function collision(head, array) {
+    for (let i = 0; i < array.length; i++) {
+        if (head.x === array[i].x && head.y === array[i].y) {
+            return true;
+        }
+    }
+    return false;
+}
+
+const game = setInterval(draw, 120);
+</script>
+
+</body>
+</html>
